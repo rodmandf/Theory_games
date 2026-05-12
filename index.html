@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>БДЗ по теории игр: пентест vs патч-менеджмент</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Вариант 44 · Кибербезопасность</p>
+        <h1>Пентестеры против службы ИБ</h1>
+        <p class="lead">
+          Интерактивное решение матричной антагонистической игры: матрица, доминирование,
+          седловая точка, графоаналитический метод, ЛП и Браун-Робинсон.
+        </p>
+      </div>
+      <div class="value-card">
+        <span>Цена игры</span>
+        <strong id="heroValue">15.5</strong>
+        <small>ожидаемых флагов</small>
+      </div>
+    </header>
+
+    <main class="layout">
+      <nav class="side-nav" aria-label="Разделы">
+        <a href="#matrix">Матрица</a>
+        <a href="#dominance">Доминирование</a>
+        <a href="#saddle">Седловая точка</a>
+        <a href="#graph">График</a>
+        <a href="#lp">ЛП</a>
+        <a href="#brown">Браун-Робинсон</a>
+      </nav>
+
+      <section class="content">
+        <section class="panel" id="matrix">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">1. Постановка</p>
+              <h2>Платежная матрица</h2>
+            </div>
+            <button id="resetBtn" type="button">Сбросить</button>
+          </div>
+
+          <div class="split">
+            <div>
+              <p>
+                Игрок A - команда пентестеров. Он максимизирует число захваченных флагов.
+                Игрок B - служба информационной безопасности. Она минимизирует этот выигрыш.
+              </p>
+              <div class="strategy-grid">
+                <div>
+                  <h3>Стратегии A</h3>
+                  <p><b>A1</b> - атака через API управления заказами.</p>
+                  <p><b>A2</b> - социальная инженерия против колл-центра.</p>
+                </div>
+                <div>
+                  <h3>Стратегии B</h3>
+                  <p><b>B1</b> - срочный патч API.</p>
+                  <p><b>B2</b> - антифишинговый тренинг.</p>
+                  <p><b>B3</b> - обновление и переконфигурация WAF.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="matrix-wrap">
+              <table class="matrix-table" aria-label="Матрица выигрышей">
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>B1<br /><span>Патч API</span></th>
+                    <th>B2<br /><span>Тренинг</span></th>
+                    <th>B3<br /><span>WAF</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th>A1<br /><span>API-атака</span></th>
+                    <td><input data-cell="0-0" type="number" value="12" /></td>
+                    <td><input data-cell="0-1" type="number" value="28" /></td>
+                    <td><input data-cell="0-2" type="number" value="8" /></td>
+                  </tr>
+                  <tr>
+                    <th>A2<br /><span>Социнженерия</span></th>
+                    <td><input data-cell="1-0" type="number" value="24" /></td>
+                    <td><input data-cell="1-1" type="number" value="8" /></td>
+                    <td><input data-cell="1-2" type="number" value="20" /></td>
+                  </tr>
+                </tbody>
+              </table>
+              <p class="note" id="matrixNote"></p>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="dominance">
+          <p class="eyebrow">2. Анализ доминирования</p>
+          <h2>Доминируемые стратегии</h2>
+          <div id="dominanceText" class="result-grid"></div>
+        </section>
+
+        <section class="panel" id="saddle">
+          <p class="eyebrow">3. Чистые стратегии</p>
+          <h2>Maximin и minimax</h2>
+          <div class="metric-row">
+            <div class="metric"><span>Maximin A</span><strong id="maximin"></strong></div>
+            <div class="metric"><span>Minimax B</span><strong id="minimax"></strong></div>
+            <div class="metric"><span>Вывод</span><strong id="saddleConclusion"></strong></div>
+          </div>
+        </section>
+
+        <section class="panel" id="graph">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">4. Графоаналитический метод</p>
+              <h2>Функции выигрыша и точка пересечения</h2>
+            </div>
+            <div class="formula" id="graphFormula"></div>
+          </div>
+          <canvas id="gameChart" width="900" height="420" aria-label="График функций выигрыша"></canvas>
+          <div class="metric-row">
+            <div class="metric"><span>P* игрока A</span><strong id="strategyA"></strong></div>
+            <div class="metric"><span>Q* игрока B</span><strong id="strategyB"></strong></div>
+            <div class="metric"><span>V</span><strong id="gameValue"></strong></div>
+          </div>
+        </section>
+
+        <section class="panel" id="lp">
+          <p class="eyebrow">5. Симплекс-метод / ЛП</p>
+          <h2>Постановка линейного программирования</h2>
+          <div class="lp-grid">
+            <pre id="lpText"></pre>
+            <div class="result-card">
+              <h3>Сравнение методов</h3>
+              <table>
+                <thead>
+                  <tr><th>Метод</th><th>V</th><th>A</th><th>B</th></tr>
+                </thead>
+                <tbody id="compareRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="brown">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">6. Метод Брауна-Робинсона</p>
+              <h2>Итерационная проверка</h2>
+            </div>
+            <label class="iterations">
+              Итерации
+              <input id="iterationCount" type="number" min="8" max="500" value="80" />
+            </label>
+          </div>
+          <canvas id="brownChart" width="900" height="360" aria-label="Сходимость метода Брауна-Робинсона"></canvas>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>k</th><th>Ход A</th><th>Ход B</th><th>Нижняя оценка</th><th>Верхняя оценка</th><th>V приблиз.</th>
+                </tr>
+              </thead>
+              <tbody id="brownRows"></tbody>
+            </table>
+          </div>
+        </section>
+
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
